@@ -230,7 +230,10 @@ impl State {
         match self {
             Self::Connected(user, _) => *self = Self::Connected(user.clone(), new_state),
             _ => {
-                eprintln!("set_voice_state() was called when not connected.")
+                tracing::warn!(
+                    ?new_state,
+                    "set_voice_state() was called with when not connected."
+                );
             }
         }
     }

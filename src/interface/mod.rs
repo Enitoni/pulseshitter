@@ -85,7 +85,7 @@ impl Interface {
             let result = terminal.draw(|f| f.render_widget(&*view, f.size()));
 
             if let Err(err) = result {
-                eprintln!("Failed to draw: {:?}", err);
+                tracing::error!(%err, "Failed to draw");
                 break;
             };
 
@@ -139,7 +139,9 @@ fn spawn_event_loop() -> Receiver<Event> {
                     sender.send(event).expect("Send");
                 }
             }
-            Err(err) => eprintln!("{:?}", err),
+            Err(err) => {
+                tracing::error!(%err, "failed to read event from terminal");
+            }
         };
     };
 

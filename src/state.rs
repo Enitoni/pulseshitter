@@ -92,7 +92,9 @@ impl Config {
                             .ok()
                     });
             }
-            Err(err) => eprintln!("Config save failed: {:?}", err),
+            Err(err) => {
+                tracing::error!(%err, "failed to serialize config");
+            }
         }
     }
 

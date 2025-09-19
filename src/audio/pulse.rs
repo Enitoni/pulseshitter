@@ -156,7 +156,7 @@ impl PulseClient {
             InterestMaskSet::SINK_INPUT | InterestMaskSet::SOURCE,
             |success| {
                 if !success {
-                    eprintln!("Failed to subscribe to sink and source events");
+                    tracing::error!("Failed to subscribe to sink and source events");
                 }
             },
         );
@@ -406,8 +406,8 @@ impl Drop for SinkInputStream {
         stream.set_state_callback(None);
 
         if let StreamState::Ready = stream.get_state() {
-            stream.disconnect().unwrap_or_else(|e| {
-                eprintln!("Failed to disconnect stream: {}", e);
+            stream.disconnect().unwrap_or_else(|err| {
+                tracing::error!(%err, "Failed to disconnect stream");
             })
         }
     }

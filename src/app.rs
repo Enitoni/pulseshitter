@@ -107,7 +107,8 @@ impl App {
         let result = self.interface.run();
 
         if let Err(err) = result {
-            eprintln!("Render error: {}", err)
+            tracing::error!(%err, "Render error");
+            eprintln!("Render error: {}", err);
         }
     }
 

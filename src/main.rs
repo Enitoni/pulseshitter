@@ -30,7 +30,10 @@ fn main() {
     match app {
         Ok(app) => app.run_tui(),
         Err(err) => {
-            eprintln!("pulseshitter failed to start. please verify that you have all the required components installed.");
+            eprintln!(
+                "pulseshitter failed to start. please verify that \
+                 you have all the required components installed."
+            );
             eprintln!("error: {}", err);
         }
     }
