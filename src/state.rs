@@ -80,8 +80,17 @@ impl Config {
         match ron::to_string(self) {
             Ok(result) => {
                 File::create(Self::path())
+                    .inspect_err(|err| {
+                        tracing::error!(%err, "failed to create file at `{}`", Self::path());
+                    })
                     .ok()
-                    .and_then(|mut f| write!(f, "{}", result).ok());
+                    .and_then(|mut f| {
+                        write!(f, "{}", result)
+                            .inspect_err(|err| {
+                                tracing::error!(%err, "failed to write config to file");
+                            })
+                            .ok()
+                    });
             }
             Err(err) => eprintln!("Config save failed: {:?}", err),
         }

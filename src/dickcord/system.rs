@@ -101,8 +101,14 @@ impl DiscordSystem {
 
             if state.is_connected() && !is_streaming {
                 self.set_voice_state(VoiceState::Idle);
-                self.rt
-                    .spawn(async move { bot.disconnect_from_channel().await.ok() });
+                self.rt.spawn(async move {
+                    bot.disconnect_from_channel()
+                        .await
+                        .inspect_err(|err| {
+                            tracing::error!(%err, "failed to disconnect bot from channel");
+                        })
+                        .ok()
+                });
 
                 return;
             }
@@ -184,7 +190,12 @@ impl DiscordSystem {
             self.set_voice_state(VoiceState::Idle);
             let bot = self.bot_unwrapped();
             self.rt.spawn(async move {
-                bot.disconnect_from_channel().await.ok();
+                bot.disconnect_from_channel()
+                    .await
+                    .inspect_err(|err| {
+                        tracing::error!(%err, "failed to disconnect bot from channel");
+                    })
+                    .ok();
             });
         }
     }

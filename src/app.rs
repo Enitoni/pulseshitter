@@ -315,9 +315,19 @@ async fn fetch_update() -> Option<String> {
         .get(LATEST_RELEASE_URL)
         .send()
         .await
+        .inspect_err(|err| {
+            tracing::error!(%err, "failed to send get request at `{}`", LATEST_RELEASE_URL);
+        })
         .ok()?
         .json()
         .await
+        .inspect_err(|err| {
+            tracing::error!(
+                %err,
+                "failed to deserialize request from `{}` to json",
+                LATEST_RELEASE_URL
+            );
+        })
         .ok()?;
 
     if release.tag_name != format!("v{}", VERSION) {
