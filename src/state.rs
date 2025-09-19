@@ -50,12 +50,30 @@ impl Config {
 
     pub fn restore() -> Option<Self> {
         File::open(Self::path())
+            .inspect_err(|err| {
+                tracing::error!(
+                    %err,
+                    "failed to open config file at `{}`",
+                    Self::path()
+                );
+            })
             .ok()
             .and_then(|mut file| {
                 let mut contents = String::new();
-                file.read_to_string(&mut contents).map(|_| contents).ok()
+                file.read_to_string(&mut contents)
+                    .map(|_| contents)
+                    .inspect_err(|err| {
+                        tracing::error!(%err, "failed to read config file to string");
+                    })
+                    .ok()
             })
-            .and_then(|content| ron::from_str(&content).ok())
+            .and_then(|content| {
+                ron::from_str(&content)
+                    .inspect_err(|err| {
+                        tracing::error!(%err, "failed to deserialize config file");
+                    })
+                    .ok()
+            })
     }
 
     pub fn save(&self) {
