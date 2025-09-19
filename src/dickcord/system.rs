@@ -228,7 +228,12 @@ impl DiscordSystem {
 impl State {
     fn set_voice_state(&mut self, new_state: VoiceState) {
         match self {
-            Self::Connected(user, _) => *self = Self::Connected(user.clone(), new_state),
+            Self::Connected(user, _) => {
+                *self = {
+                    tracing::info!(?new_state, "connected as new voice state");
+                    Self::Connected(user.clone(), new_state)
+                }
+            }
             _ => {
                 tracing::warn!(
                     ?new_state,
