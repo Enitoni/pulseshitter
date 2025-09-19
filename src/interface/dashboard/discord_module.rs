@@ -68,25 +68,32 @@ impl View for DiscordModule {
 
             paragraph.render(chunks[0], buf);
 
-            if let VoiceState::Idle = &voice_state {
-                let paragraph =
-                    Paragraph::new("└ Inactive").style(Style::default().fg(Color::DarkGray));
+            match &voice_state {
+                VoiceState::Idle => {
+                    let paragraph =
+                        Paragraph::new("└ Inactive").style(Style::default().fg(Color::DarkGray));
 
-                paragraph.render(chunks[1], buf);
-            }
+                    paragraph.render(chunks[1], buf);
+                }
+                VoiceState::Joining(channel) => {
+                    let paragraph = Paragraph::new(format!("└ Joining {}...", channel.name()))
+                        .style(Style::default().fg(Color::Yellow));
 
-            if let VoiceState::Joining(channel) = &voice_state {
-                let paragraph = Paragraph::new(format!("└ Joining {}...", channel.name()))
-                    .style(Style::default().fg(Color::Yellow));
+                    paragraph.render(chunks[1], buf);
+                }
+                VoiceState::Active(channel) => {
+                    let paragraph = Paragraph::new(format!("└ 🔊\u{FE0E} {}", channel.name()))
+                        .style(Style::default().fg(Color::Green));
 
-                paragraph.render(chunks[1], buf);
-            }
+                    paragraph.render(chunks[1], buf);
+                }
+                VoiceState::Error(err) => {
+                    let paragraph = Paragraph::new(format!("└ ⚠  An error occurred! {}", err))
+                        .wrap(Wrap { trim: false })
+                        .style(Style::default().fg(Color::Red));
 
-            if let VoiceState::Active(channel) = &voice_state {
-                let paragraph = Paragraph::new(format!("└ 🔊\u{FE0E} {}", channel.name()))
-                    .style(Style::default().fg(Color::Green));
-
-                paragraph.render(chunks[1], buf);
+                    paragraph.render(chunks[1], buf);
+                }
             }
         }
     }
