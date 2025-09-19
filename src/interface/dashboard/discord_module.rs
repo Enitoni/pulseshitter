@@ -47,53 +47,58 @@ impl View for DiscordModule {
 
         let state = self.context.discord_state();
 
-        if let State::Error(err) = &state {
-            let paragraph = Paragraph::new(format!("⚠  An error occurred! {}", err))
-                .style(Style::default().fg(Color::Red))
-                .wrap(Wrap { trim: false });
+        match &state {
+            State::Idle => {
+                let paragraph = Paragraph::new("Idle").style(Style::default().fg(Color::Yellow));
 
-            paragraph.render(block_inner, buf);
-        }
+                paragraph.render(chunks[0], buf);
+            }
+            State::Connecting => {
+                let paragraph = Paragraph::new("Logging in, please wait...")
+                    .style(Style::default().fg(Color::Yellow));
 
-        if let State::Connecting = &state {
-            let paragraph = Paragraph::new("Logging in, please wait...")
-                .style(Style::default().fg(Color::Yellow));
+                paragraph.render(chunks[0], buf);
+            }
+            State::Connected(user, voice_state) => {
+                let paragraph = Paragraph::new(format!("● {}", user.name))
+                    .style(Style::default().fg(Color::Green));
 
-            paragraph.render(chunks[0], buf);
-        }
+                paragraph.render(chunks[0], buf);
 
-        if let State::Connected(user, voice_state) = state {
-            let paragraph =
-                Paragraph::new(format!("● {}", user.name)).style(Style::default().fg(Color::Green));
+                match &voice_state {
+                    VoiceState::Idle => {
+                        let paragraph = Paragraph::new("└ Inactive")
+                            .style(Style::default().fg(Color::DarkGray));
 
-            paragraph.render(chunks[0], buf);
+                        paragraph.render(chunks[1], buf);
+                    }
+                    VoiceState::Joining(channel) => {
+                        let paragraph = Paragraph::new(format!("└ Joining {}...", channel.name()))
+                            .style(Style::default().fg(Color::Yellow));
 
-            match &voice_state {
-                VoiceState::Idle => {
-                    let paragraph =
-                        Paragraph::new("└ Inactive").style(Style::default().fg(Color::DarkGray));
+                        paragraph.render(chunks[1], buf);
+                    }
+                    VoiceState::Active(channel) => {
+                        let paragraph = Paragraph::new(format!("└ 🔊\u{FE0E} {}", channel.name()))
+                            .style(Style::default().fg(Color::Green));
 
-                    paragraph.render(chunks[1], buf);
+                        paragraph.render(chunks[1], buf);
+                    }
+                    VoiceState::Error(err) => {
+                        let paragraph = Paragraph::new(format!("└ ⚠  An error occurred! {}", err))
+                            .style(Style::default().fg(Color::Red))
+                            .wrap(Wrap { trim: false });
+
+                        paragraph.render(chunks[1], buf);
+                    }
                 }
-                VoiceState::Joining(channel) => {
-                    let paragraph = Paragraph::new(format!("└ Joining {}...", channel.name()))
-                        .style(Style::default().fg(Color::Yellow));
+            }
+            State::Error(err) => {
+                let paragraph = Paragraph::new(format!("⚠  An error occurred! {}", err))
+                    .style(Style::default().fg(Color::Red))
+                    .wrap(Wrap { trim: false });
 
-                    paragraph.render(chunks[1], buf);
-                }
-                VoiceState::Active(channel) => {
-                    let paragraph = Paragraph::new(format!("└ 🔊\u{FE0E} {}", channel.name()))
-                        .style(Style::default().fg(Color::Green));
-
-                    paragraph.render(chunks[1], buf);
-                }
-                VoiceState::Error(err) => {
-                    let paragraph = Paragraph::new(format!("└ ⚠  An error occurred! {}", err))
-                        .wrap(Wrap { trim: false })
-                        .style(Style::default().fg(Color::Red));
-
-                    paragraph.render(chunks[1], buf);
-                }
+                paragraph.render(block_inner, buf);
             }
         }
     }
