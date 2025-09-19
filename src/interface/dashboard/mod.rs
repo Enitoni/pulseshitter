@@ -165,11 +165,16 @@ impl View for Content {
             sidebar_area.height,
         );
 
+        let discord_module_render_length = self.discord_module.render_length();
         let sidebar_chunks = Layout::default()
             .direction(Direction::Vertical)
             .constraints([
-                Constraint::Length(6),
-                Constraint::Length(sidebar_area.height.saturating_sub(7)),
+                Constraint::Length(discord_module_render_length),
+                Constraint::Length(
+                    sidebar_area
+                        .height
+                        .saturating_sub(discord_module_render_length + 1),
+                ),
             ])
             .split(sidebar_area);
 

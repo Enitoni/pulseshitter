@@ -19,6 +19,17 @@ impl DiscordModule {
     pub fn new(context: AppContext) -> Self {
         Self { context }
     }
+
+    /// Get the render length required by [`DiscordModule`].
+    pub fn render_length(&self) -> u16 {
+        let state = self.context.discord_state();
+
+        // errors require larger space to display full error
+        match state {
+            State::Error(_) | State::Connected(_, VoiceState::Error(_)) => 10,
+            State::Connected(_, _) | State::Idle | State::Connecting => 6,
+        }
+    }
 }
 
 impl View for DiscordModule {
