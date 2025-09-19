@@ -8,7 +8,9 @@ pub struct Config {
     pub bot_token: String,
     pub user_id: u64,
 
+    #[serde(default = "Config::default_show_meter")]
     pub show_meter: bool,
+    #[serde(default = "Config::default_screen_share_only")]
     pub screen_share_only: bool,
 }
 
@@ -21,6 +23,14 @@ pub struct ReadOnlyConfig {
 }
 
 impl Config {
+    pub const fn default_show_meter() -> bool {
+        true
+    }
+
+    pub const fn default_screen_share_only() -> bool {
+        false
+    }
+
     fn path() -> String {
         let config_dir = env::var("XDG_CONFIG_HOME")
             .or_else(|_| env::var("HOME").map(|path| path + "/.config"))
@@ -33,8 +43,8 @@ impl Config {
         Self {
             bot_token,
             user_id,
-            show_meter: true,
-            screen_share_only: false,
+            show_meter: Self::default_show_meter(),
+            screen_share_only: Self::default_screen_share_only(),
         }
     }
 
